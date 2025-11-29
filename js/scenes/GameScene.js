@@ -6,6 +6,8 @@ import { Enemy } from '../entities/Enemy.js';
 import { InputManager } from '../managers/InputManager.js';
 import { CollisionManager } from '../managers/CollisionManager.js';
 import { LevelManager } from '../managers/LevelManager.js';
+import { AudioManager } from '../managers/AudioManager.js';
+import { ParticleEffectsManager } from '../managers/ParticleEffectsManager.js';
 import { createPlaceholderGraphics } from '../utils/helpers.js';
 
 export class GameScene extends Phaser.Scene {
@@ -68,6 +70,14 @@ export class GameScene extends Phaser.Scene {
       this.platforms
     );
 
+    // Crear audio manager
+    this.audioManager = new AudioManager(this);
+    this.audioManager.preloadSounds();
+    this.audioManager.playBackgroundMusic();
+
+    // Crear particle effects manager
+    this.particleEffects = new ParticleEffectsManager(this);
+
     // Crear HUD
     this.createHUD();
 
@@ -75,9 +85,13 @@ export class GameScene extends Phaser.Scene {
     this.events.on('coinCollected', (newScore) => {
       this.score = newScore;
       console.log('Coin collected! Score:', newScore);
+      this.audioManager.playSoundEffect('coin');
+      // Particle effect would be triggered from CollisionManager
     });
     this.events.on('playerDamaged', () => {
       console.log('Player damaged! Lives:', this.player.lives);
+      this.audioManager.playSoundEffect('damage');
+      this.particleEffects.createDamageEffect();
       if (this.player.lives <= 0) {
         this.endGame();
       }

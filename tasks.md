@@ -432,6 +432,8 @@ FASE 7 (Polish)
 - Botones responden
 - Transición correcta
 
+**Estado:** - [X] **COMPLETADO**
+
 ---
 
 #### T022: Crear HUD en Juego
@@ -449,6 +451,8 @@ FASE 7 (Polish)
 - Todos los elementos visibles
 - Se actualizan correctamente
 - No interfieren con gameplay
+
+**Estado:** - [X] **COMPLETADO** (implementado en FASE 2, integrado en FASE 6)
 
 ---
 
@@ -468,6 +472,8 @@ FASE 7 (Polish)
 - Botones funcionan
 - Reinicio correcto
 
+**Estado:** - [X] **COMPLETADO**
+
 ---
 
 #### T024: Crear Pantalla de Nivel Completado
@@ -485,6 +491,8 @@ FASE 7 (Polish)
 - Pantalla muestra correctamente
 - Progresa al siguiente nivel
 - Información es clara
+
+**Estado:** - [X] **COMPLETADO**
 
 ---
 
