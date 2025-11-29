@@ -1,0 +1,13 @@
+# Directories to ignore
+node_modules/
+coverage/
+dist/
+build/
+__tests__/
+
+# Files to ignore
+jest.setup.js
+jest.config.js
+.prettierrc*
+.babel*
+package-lock.json
