@@ -1,0 +1,23 @@
+{
+  "name": "platform-g",
+  "version": "1.0.0",
+  "description": "Un juego web 2D de plataformas donde el jugador debe recolectar todas las monedas de cada nivel evitando enemigos y saltando sobre plataformas. El jugador tiene 2 vidas y debe completar niveles progresivamente más difíciles.",
+  "main": "index.js",
+  "scripts": {
+    "lint": "eslint js/ --ext .js",
+    "lint:fix": "eslint js/ --ext .js --fix",
+    "format": "prettier --write js/ css/ *.html",
+    "test": "jest --coverage",
+    "test:watch": "jest --watch",
+    "dev": "http-server -p 8080 -c-1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@eslint/js": "^9.39.1",
+    "eslint": "^9.39.1",
+    "jest": "^30.2.0",
+    "prettier": "^3.7.2"
+  }
+}

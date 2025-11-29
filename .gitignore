@@ -1,0 +1,14 @@
+node_modules/
+dist/
+build/
+*.log
+.DS_Store
+.env
+*.swp
+*.swo
+package-lock.json
+.eslintcache
+.prettierignore
+coverage/
+*.min.js
+*.min.css
