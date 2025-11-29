@@ -888,14 +888,14 @@ TOTAL: 15-22 días
 
 | Fase | Criterio | Estado |
 |------|---------|--------|
-| 0 | Herramientas configuradas | ⏳ |
-| 1 | Proyecto base listo | ⏳ |
-| 2 | Jugador completo (movimiento, salto, vidas) | ⏳ |
-| 3 | Monedas funcionales | ⏳ |
-| 4 | Enemigos completos | ⏳ |
-| 5 | 3 niveles jugables | ⏳ |
-| 6 | UI/Menús funcionales | ⏳ |
-| 7 | Testing + Optimización | ⏳ |
+| 0 | Herramientas configuradas | ✅ COMPLETA |
+| 1 | Proyecto base listo | ✅ COMPLETA |
+| 2 | Jugador completo (movimiento, salto, vidas) | ✅ COMPLETA |
+| 3 | Monedas funcionales | ⏳ Pendiente |
+| 4 | Enemigos completos | ⏳ Pendiente |
+| 5 | 3 niveles jugables | ⏳ Pendiente |
+| 6 | UI/Menús funcionales | ⏳ Pendiente |
+| 7 | Testing + Optimización | ⏳ Pendiente |
 
 ---
 
