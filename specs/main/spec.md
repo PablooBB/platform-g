@@ -788,56 +788,128 @@ Platform-G is a 2D side-scrolling platformer game where players navigate three i
 
 ---
 
-### RF-047: Game Pause (Future Feature)
+### RF-047: Enemy Spawn on Solid Terrain
+**Priority**: MUST  
+**Description**: Enemies must spawn on platforms and never fall through terrain  
+**Constraints**:
+- Enemy spawn positions must be on valid platform surfaces
+- Enemies cannot spawn in mid-air or on empty space
+- Initial enemy placement verified at level load time
+- Enemies remain grounded during patrol (no falling)
+
+**Acceptance Criteria**:
+- All enemy spawn positions are on platforms (y-coordinate aligned with platform top)
+- Enemies do not fall through terrain during patrol
+- Physics collider prevents enemies from leaving platforms
+- Enemy remains at patrol level (no vertical drift)
+
+---
+
+### RF-048: Enemy Coin Guarding Behavior
+**Priority**: MUST  
+**Description**: Enemies patrol past coin locations and appear to "guard" coins  
+**Constraints**:
+- Enemy patrol routes include coin positions
+- Enemies pass within visual proximity (±50px) of coins during patrol
+- Enemy position doesn't block coin collection (overlap allowed)
+- Coins are not removed or affected by enemy presence
+
+**Acceptance Criteria**:
+- Enemy patrol routes strategically pass near coin locations
+- Player must time jumps/dodges to collect guarded coins
+- Coins can be collected despite enemy proximity
+- Enemy movement creates dynamic puzzle element
+
+---
+
+### RF-049: World Floor Below Gameplay Area
+**Priority**: MUST  
+**Description**: An invisible floor exists below the visible play area to catch falling players  
+**Constraints**:
+- Floor position: y = 650 pixels (50 pixels below canvas bottom at y=600)
+- Floor acts as death trigger (respawns player)
+- Floor not visible but acts as collision boundary
+- Player falling below canvas triggers respawn at level start
+
+**Acceptance Criteria**:
+- Player falling below y=600 is caught at y=650 (invisible floor)
+- Player respawns immediately when hitting floor
+- No visual clipping or render issues
+- Death respawns at (100, 480) with lives intact
+
+---
+
+### RF-050: Reachable Platform Distances
+**Priority**: MUST  
+**Description**: All platforms positioned so player jumps can reach them  
+**Constraints**:
+- Maximum horizontal distance between platforms: 400 pixels
+- Maximum vertical distance (fall): 250 pixels from standing platform
+- Jump height: 200 pixels (sufficient to clear obstacles)
+- No "impossible" gaps that require skill beyond platformer norms
+
+**Rationale**: Ensures fair difficulty progression; no unexpected unwinnable situations  
+**Acceptance Criteria**:
+- Every platform reachable via player jump mechanics
+- Horizontal gaps: player can clear with horizontal velocity (±200 px/s) + jump
+- Vertical gaps: player can descend without falling past level end
+- Level 1: easiest jumps (gaps 100-200px)
+- Level 2: moderate jumps (gaps 200-300px)
+- Level 3: challenging jumps (gaps 300-400px)
+- No level requires perfect pixel-precision
+
+---
+
+### RF-051: Game Pause (Future Feature)
 **Priority**: WONT  
 **Description**: NOT IMPLEMENTED - No pause functionality required  
 **Rationale**: YAGNI principle; basic game does not require pause
 
 ---
 
-### RF-048: Save/Load Game State (Future Feature)
+### RF-052: Save/Load Game State (Future Feature)
 **Priority**: WONT  
 **Description**: NOT IMPLEMENTED - No persistent save system  
 **Rationale**: YAGNI principle; single-session gameplay only
 
 ---
 
-### RF-049: Difficulty Settings (Future Feature)
+### RF-053: Difficulty Settings (Future Feature)
 **Priority**: WONT  
 **Description**: NOT IMPLEMENTED - Single difficulty only  
 **Rationale**: YAGNI principle; balanced design for all players
 
 ---
 
-### RF-050: Multiplayer (Future Feature)
+### RF-054: Multiplayer (Future Feature)
 **Priority**: WONT  
 **Description**: NOT IMPLEMENTED - Single-player only  
 **Rationale**: YAGNI principle; multiplayer not required
 
 ---
 
-### RF-051: Mobile Support (Future Feature)
+### RF-055: Mobile Support (Future Feature)
 **Priority**: WONT  
 **Description**: NOT IMPLEMENTED - Desktop only  
 **Rationale**: Touch controls not implemented; desktop-focused design
 
 ---
 
-### RF-052: Custom Controls Mapping (Future Feature)
+### RF-056: Custom Controls Mapping (Future Feature)
 **Priority**: WONT  
 **Description**: NOT IMPLEMENTED - Fixed keyboard controls  
 **Rationale**: YAGNI principle; no remapping needed for basic controls
 
 ---
 
-### RF-053: Achievements/Leaderboard (Future Feature)
+### RF-057: Achievements/Leaderboard (Future Feature)
 **Priority**: WONT  
 **Description**: NOT IMPLEMENTED - No meta-progression  
 **Rationale**: YAGNI principle; basic gameplay only
 
 ---
 
-### RF-054: Accessibility Options (Future Feature)
+### RF-058: Accessibility Options (Future Feature)
 **Priority**: WONT  
 **Description**: NOT IMPLEMENTED - Basic accessibility via keyboard only  
 **Rationale**: Scope limited; keyboard controls sufficient for accessibility
