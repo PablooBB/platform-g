@@ -6,6 +6,6 @@ export class BootScene extends Phaser.Scene {
   create() {
     console.log('BootScene initialized');
     // Transición a siguiente escena
-    this.scene.start('GameScene');
+    this.scene.start('MainMenuScene');
   }
 }

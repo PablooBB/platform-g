@@ -15,6 +15,16 @@ export class GameScene extends Phaser.Scene {
     this.currentLevel = 1;
   }
 
+  init(data) {
+    // Accept level and score from previous scenes
+    if (data && data.level) {
+      this.currentLevel = data.level;
+    }
+    if (data && data.score !== undefined) {
+      this.score = data.score;
+    }
+  }
+
   preload() {
     // Crear sprites placeholder
     createPlaceholderGraphics(this, 'player', 32, 32, 0xFF0000); // Rojo
@@ -63,10 +73,14 @@ export class GameScene extends Phaser.Scene {
 
     // Setup event listeners
     this.events.on('coinCollected', (newScore) => {
+      this.score = newScore;
       console.log('Coin collected! Score:', newScore);
     });
     this.events.on('playerDamaged', () => {
       console.log('Player damaged! Lives:', this.player.lives);
+      if (this.player.lives <= 0) {
+        this.endGame();
+      }
     });
   }
 
@@ -95,11 +109,27 @@ export class GameScene extends Phaser.Scene {
 
   completeLevel() {
     if (this.levelManager.hasNextLevel(this.currentLevel)) {
-      this.currentLevel++;
-      this.scene.restart();
+      // Transition to level complete screen
+      this.scene.start('LevelCompleteScene', {
+        score: this.score,
+        level: this.currentLevel,
+      });
     } else {
+      // Game finished - all levels complete
       console.log('Game complete!');
+      this.scene.start('GameOverScene', {
+        score: this.score,
+        level: this.currentLevel,
+      });
     }
+  }
+
+  endGame() {
+    // Player lost all lives
+    this.scene.start('GameOverScene', {
+      score: this.score,
+      level: this.currentLevel,
+    });
   }
 
   createHUD() {

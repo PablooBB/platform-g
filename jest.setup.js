@@ -16,7 +16,14 @@ class MockSprite {
   setPosition(x, y) { this.x = x; this.y = y; }
 }
 
+class MockScene {
+  constructor(name) {
+    this.sys = { settings: { key: name } };
+  }
+}
+
 global.Phaser = {
+  Scene: MockScene,
   Physics: {
     Arcade: {
       Sprite: MockSprite,

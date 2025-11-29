@@ -1,6 +1,9 @@
 import { GAME_WIDTH, GAME_HEIGHT, GRAVITY } from './utils/constants.js';
 import { BootScene } from './scenes/BootScene.js';
 import { GameScene } from './scenes/GameScene.js';
+import { MainMenuScene } from './scenes/MainMenuScene.js';
+import { GameOverScene } from './scenes/GameOverScene.js';
+import { LevelCompleteScene } from './scenes/LevelCompleteScene.js';
 
 const config = {
   type: Phaser.AUTO,
@@ -13,7 +16,7 @@ const config = {
       debug: false,
     },
   },
-  scene: [BootScene, GameScene],
+  scene: [BootScene, MainMenuScene, GameScene, GameOverScene, LevelCompleteScene],
   parent: 'game-container',
 };
 
