@@ -30,6 +30,7 @@
 | RF-011 | El jugador debe recolectar todas las monedas para completar el nivel |
 | RF-012 | Al recolectar una moneda, debe desaparecer del mapa |
 | RF-013 | Debe mostrarse el contador de monedas recolectadas vs. total |
+| RF-014 | Las monedas se mantienen sobre las plataformas estáticas y sobre el piso |
 
 ### 2.3 Mecánicas de Enemigos
 
@@ -40,6 +41,7 @@
 | RF-022 | Si el jugador salta sobre un enemigo, el enemigo debe ser eliminado |
 | RF-023 | El enemigo no causa daño si el jugador salta sobre él correctamente |
 | RF-024 | La velocidad de los enemigos aumenta con cada nivel |
+| RF-024 | Los enemigos se mantienen sobre plataformas estaticas y piso |
 
 ### 2.4 Sistema de Niveles
 
@@ -113,8 +115,9 @@
 
 #### 4.2.4 Plataformas
 - Tamaños variables
-- Física: Sólidas para el jugador
+- Física: Sólidas para el jugador, enemigos y monedas
 - Tipo de colisión: Física
+- Se generan en lugares alcanzables para el jugador, sea desde el piso en su nivel mas bajo o desde otras plataformas cercanas que permitan alcanzarlas con la distancia de 1 salto como maximo.
 
 ### 4.3 Sistema de Controles
 
