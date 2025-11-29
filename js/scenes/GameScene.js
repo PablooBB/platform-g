@@ -1,9 +1,11 @@
 import { Player } from '../entities/Player.js';
 // eslint-disable-next-line no-unused-vars
 import { Coin } from '../entities/Coin.js';
+// eslint-disable-next-line no-unused-vars
 import { Enemy } from '../entities/Enemy.js';
 import { InputManager } from '../managers/InputManager.js';
 import { CollisionManager } from '../managers/CollisionManager.js';
+import { LevelManager } from '../managers/LevelManager.js';
 import { createPlaceholderGraphics } from '../utils/helpers.js';
 
 export class GameScene extends Phaser.Scene {
@@ -24,33 +26,24 @@ export class GameScene extends Phaser.Scene {
   create() {
     console.log('GameScene initialized - Level', this.currentLevel);
 
+    // Create level manager
+    this.levelManager = new LevelManager(this);
+    const levelConfig = this.levelManager.loadLevel(this.currentLevel);
+
     // Crear plataformas
     this.platforms = this.physics.add.staticGroup();
-    this.platforms.create(400, 550, 'platform')
-      .setScale(4, 1)
-      .refreshBody();
-    this.platforms.create(100, 450, 'platform')
-      .setScale(1.5, 1)
-      .refreshBody();
-    this.platforms.create(700, 400, 'platform')
-      .setScale(1.5, 1)
-      .refreshBody();
+    this.levelManager.createPlatforms(this.platforms, levelConfig);
 
     // Crear jugador
     this.player = new Player(this, 100, 480);
 
     // Crear monedas
     this.coins = this.physics.add.group();
-    this.coins.create(200, 350, 'coin');
-    this.coins.create(400, 250, 'coin');
-    this.coins.create(600, 300, 'coin');
+    this.levelManager.createCoins(this.coins, levelConfig);
 
     // Crear enemigos
     this.enemies = this.physics.add.group();
-    const enemy1 = new Enemy(this, 300, 400, this.currentLevel);
-    this.enemies.add(enemy1);
-    const enemy2 = new Enemy(this, 600, 350, this.currentLevel);
-    this.enemies.add(enemy2);
+    this.levelManager.createEnemies(this.enemies, levelConfig);
 
     // Crear input manager
     this.inputManager = new InputManager(this, this.player);
@@ -96,6 +89,16 @@ export class GameScene extends Phaser.Scene {
     // Check level complete (all coins collected)
     if (this.coins.children.entries.length === 0) {
       console.log('Level complete!');
+      this.completeLevel();
+    }
+  }
+
+  completeLevel() {
+    if (this.levelManager.hasNextLevel(this.currentLevel)) {
+      this.currentLevel++;
+      this.scene.restart();
+    } else {
+      console.log('Game complete!');
     }
   }
 
