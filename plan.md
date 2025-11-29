@@ -116,12 +116,16 @@ platform-g/
 ### 3.2 Sistema de Colisiones
 **Responsabilidades:**
 - Detectar colisión jugador-plataforma
-- Detectar colisión jugador-moneda
-- Detectar colisión jugador-enemigo
-- Determinar tipo de colisión
+- Detectar colisión enemigos-plataforma (terreno)
+- Detectar colisión monedas-plataforma (terreno)
+- Detectar colisión jugador-moneda (trigger)
+- Detectar colisión jugador-enemigo (trigger)
+- Determinar tipo de colisión y prioridad
 
 **Métodos:**
 - `checkPlayerPlatformCollision()`
+- `checkEnemyTerrainCollision()` ← NUEVO
+- `checkCoinTerrainCollision()` ← NUEVO
 - `checkPlayerCoinCollision()`
 - `checkPlayerEnemyCollision()`
 - `isCollidingFromAbove()`
@@ -163,11 +167,13 @@ Player (actualiza posición/estado)
   ↓
 Phaser Physics Engine
   ↓
-CollisionManager (detecta colisiones)
-  ├─ ¿Moneda? → Recolectar → HUD
+CollisionManager (detecta colisiones con prioridad)
+  ├─ ¿Moneda-Terreno? → Posicionar moneda sobre plataforma
+  ├─ ¿Enemigo-Terreno? → Posicionar enemigo sobre plataforma
+  ├─ ¿Moneda-Jugador? → Recolectar → HUD
   ├─ ¿Enemigo desde arriba? → Eliminar enemigo
   ├─ ¿Enemigo lateral? → Daño → HUD
-  └─ ¿Plataforma? → Sobre plataforma
+  └─ ¿Jugador-Plataforma? → Sobre plataforma
   ↓
 LevelManager (verifica condiciones de victoria)
   ├─ ¿Todas monedas? → Nivel completado

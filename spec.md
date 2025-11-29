@@ -30,7 +30,8 @@
 | RF-011 | El jugador debe recolectar todas las monedas para completar el nivel |
 | RF-012 | Al recolectar una moneda, debe desaparecer del mapa |
 | RF-013 | Debe mostrarse el contador de monedas recolectadas vs. total |
-| RF-014 | Las monedas se mantienen sobre las plataformas estáticas y sobre el piso |
+| RF-014 | Las monedas deben detectar colisión con el terreno (plataformas) |
+| RF-015 | Las monedas se mantienen sobre las plataformas estáticas y sobre el piso |
 
 ### 2.3 Mecánicas de Enemigos
 
@@ -41,7 +42,8 @@
 | RF-022 | Si el jugador salta sobre un enemigo, el enemigo debe ser eliminado |
 | RF-023 | El enemigo no causa daño si el jugador salta sobre él correctamente |
 | RF-024 | La velocidad de los enemigos aumenta con cada nivel |
-| RF-024 | Los enemigos se mantienen sobre plataformas estaticas y piso |
+| RF-025 | Los enemigos deben detectar colisión con el terreno (plataformas) |
+| RF-026 | Los enemigos se mantienen sobre plataformas estáticas y piso |
 
 ### 2.4 Sistema de Niveles
 
@@ -79,9 +81,10 @@
 | Requisito | Descripción |
 |-----------|-------------|
 | RNF-001 | El juego debe ejecutarse a 60 FPS |
-| RNF-002 | La detección de colisiones debe ser precisa |
+| RNF-002 | La detección de colisiones debe ser precisa en todas las entidades (jugador, enemigos, monedas, plataformas) |
 | RNF-003 | El código debe ser modular y escalable |
 | RNF-004 | Debe funcionar en navegadores modernos (Chrome, Firefox, Safari, Edge) |
+| RNF-005 | Las monedas y enemigos deben detectar colisión con terreno de forma consistente |
 
 ---
 
@@ -104,7 +107,10 @@
 #### 4.2.2 Monedas
 - Tamaño: 16x16 píxeles
 - Efecto visual: Rotación continua
-- Tipo de colisión: Trigger (no física)
+- Tipo de colisión: Trigger (no física) con el jugador
+- **Tipo de colisión con terreno**: Física (detecta y se posiciona sobre plataformas)
+- **Comportamiento**: Al caer, detecta colisión con plataformas y se posiciona sobre ellas
+- **No afecta**: No interfiere con movimiento de enemigos ni otras monedas
 
 #### 4.2.3 Enemigos
 - Tamaño: 32x32 píxeles
@@ -112,6 +118,9 @@
 - Incremento de velocidad por nivel: +20 píxeles/segundo
 - Tipos de movimiento: Patrón de ida y vuelta
 - Rango de detección: Píxel perfecto
+- **Tipo de colisión con terreno**: Física (detecta y se posiciona sobre plataformas)
+- **Comportamiento**: Al caer, detecta colisión con plataformas y se posiciona sobre ellas
+- **Afecta a**: Movimiento horizontal continuo sobre el terreno detectado
 
 #### 4.2.4 Plataformas
 - Tamaños variables
@@ -119,7 +128,42 @@
 - Tipo de colisión: Física
 - Se generan en lugares alcanzables para el jugador, sea desde el piso en su nivel mas bajo o desde otras plataformas cercanas que permitan alcanzarlas con la distancia de 1 salto como maximo.
 
-### 4.3 Sistema de Controles
+### 4.3 Sistema de Detección de Colisiones
+
+#### Tipos de Colisiones
+
+**Colisiones Físicas (afectan movimiento)**:
+- Jugador ↔ Plataformas: Soporta al jugador
+- Enemigos ↔ Plataformas: **Detectan terreno, se mantienen sobre él**
+- Monedas ↔ Plataformas: **Detectan terreno, se posicionan sobre él**
+
+**Colisiones Trigger (no afectan movimiento)**:
+- Jugador ↔ Monedas: Recolección (desaparece moneda)
+- Jugador ↔ Enemigos (lateral): Aplicar daño
+- Jugador ↔ Enemigos (salto desde arriba): Eliminar enemigo
+
+#### Especificaciones de Detección
+
+**Monedas con Terreno**:
+- Detectan colisión con todas las plataformas
+- Se posicionan sobre la plataforma al contacto
+- Gravedad aplicada hasta detectar colisión
+- No rebotan (se quedan estáticas una vez en terreno)
+- Colisión detectada con precisión de píxel
+
+**Enemigos con Terreno**:
+- Detectan colisión con todas las plataformas
+- Se posicionan sobre la plataforma al contacto
+- Gravedad aplicada hasta detectar colisión
+- Continúan movimiento horizontal sobre terreno detectado
+- Patrón de ida y vuelta respeta límites de plataforma
+
+**Prioridad de Colisiones**:
+1. Terreno (Plataformas) - Primero
+2. Trigger (Monedas, Daño) - Segundo
+3. Salida de pantalla - Tercero
+
+### 4.4 Sistema de Controles
 
 | Control | Acción |
 |---------|--------|
