@@ -18,6 +18,18 @@ Platform-G is a 2D side-scrolling platformer game where players navigate three i
 
 ---
 
+## Clarifications
+
+### Session 2025-11-29
+
+- Q: Observability & Debugging Strategy → A: Console logging for errors/lifecycle only (dev-friendly, production-safe)
+- Q: Level Data Structure Format → A: Flat arrays structure (`{platforms: [], coins: [], enemies: []}`) - simple and flexible
+- Q: Test Automation & Validation Strategy → A: Jest + jsdom for unit/integration tests, manual validation only
+- Q: Enemy Collision Detection Method → A: Physics-based collision for lateral damage, overlap detection for top-down defeat (dual detection)
+- Q: HUD Visual Positioning & Safe Area Constraints → A: Fixed pixel coordinates with 10px margins (Lives: x=10, Score: x=400, Level: x=790)
+
+---
+
 ## Functional Requirements
 
 ### RF-001: Player Movement
@@ -233,12 +245,14 @@ Platform-G is a 2D side-scrolling platformer game where players navigate three i
 - 1 damage = -1 lives
 - Damage triggers invulnerability frames (RF-005)
 - Enemy unaffected (continues patrol)
+- **Collision Method**: Physics-based collision detection (setCollidesWith in Phaser) for lateral contact detection
 
 **Acceptance Criteria**:
 - Touching enemy from side deals exactly 1 damage
 - Invulnerability triggered after damage
 - Enemy continues patrolling after collision
 - Damage is counted in lives system
+- Physics collider prevents lateral clipping
 
 ---
 
@@ -250,12 +264,14 @@ Platform-G is a 2D side-scrolling platformer game where players navigate three i
 - Enemy is destroyed immediately
 - Player bounces upward automatically
 - No score reward for enemy defeat
+- **Collision Method**: Overlap detection (on.overlap callback) for top-down defeat detection
 
 **Acceptance Criteria**:
 - Jumping on enemy destroys it
 - Enemy sprite disappears
 - Player bounces upward automatically
 - No score/lives change for defeat
+- Overlap detected only when player velocity downward
 
 ---
 
@@ -732,11 +748,13 @@ Platform-G is a 2D side-scrolling platformer game where players navigate three i
 - Visible font size: 16-24px
 - High contrast against background
 - Updated in real-time
+- **Position**: x=400 (center-top), y=10 with 10px margin from top edge
 
 **Acceptance Criteria**:
-- Score displayed clearly
+- Score displayed clearly at center-top (x=400)
 - Format is readable
 - Updates as coins collected
+- Positioned 10px from top canvas edge
 
 ---
 
@@ -748,11 +766,13 @@ Platform-G is a 2D side-scrolling platformer game where players navigate three i
 - Visible font size: 16-24px
 - Clear indication of current count
 - Shows exact number (no bars/icons needed)
+- **Position**: x=10 (top-left), y=10 with 10px margins from edges
 
 **Acceptance Criteria**:
-- Lives count clearly displayed
+- Lives count clearly displayed at top-left (x=10)
 - Easy to understand current state
 - Updates when lives change
+- Positioned 10px from left and top edges
 
 ---
 
@@ -764,11 +784,13 @@ Platform-G is a 2D side-scrolling platformer game where players navigate three i
 - Visible font size: 16-24px
 - Shows current level number
 - Does not change mid-level
+- **Position**: x=790 (top-right), y=10 with 10px margin from edges
 
 **Acceptance Criteria**:
-- Current level clearly shown
+- Current level clearly shown at top-right (x=790)
 - Format is readable
 - Does not change during gameplay
+- Positioned 10px from right and top edges (right-aligned for 800px canvas)
 
 ---
 
@@ -982,6 +1004,24 @@ Platform-G is a 2D side-scrolling platformer game where players navigate three i
 
 ---
 
+### RNF-005: Observability & Debugging
+
+**Requirement**: Game implements minimal logging for errors and lifecycle events  
+**Metrics**:
+- Console logging for critical errors, scene transitions, asset loading
+- No verbose debug logging in production build
+- Log messages actionable and concise
+
+**Rationale**: Development-friendly debugging without performance overhead; production-safe logging  
+**Acceptance Criteria**:
+- Errors logged to console (invalid collisions, asset failures)
+- Scene transitions logged (BootScene → GameScene, level completion)
+- Asset loading events logged (platforms loaded, enemies initialized)
+- No personal data or sensitive information logged
+- Performance impact negligible (<1% overhead)
+
+---
+
 ## User Stories
 
 ### US-001: Player Completes Level 1
@@ -1118,6 +1158,38 @@ Platform-G is a 2D side-scrolling platformer game where players navigate three i
 **Scenario**: Player jumps on enemy while taking damage from another  
 **Expected**: Enemy defeated; damage still applied  
 **Implementation**: Resolve all collisions before updating state
+
+---
+
+## Data Model & File Formats
+
+### Level Configuration Format (JSON)
+
+Level files (`level1.json`, `level2.json`, `level3.json`) use a flat array structure:
+
+```json
+{
+  "level": 1,
+  "platforms": [
+    { "x": 0, "y": 560, "width": 800, "height": 40 },
+    { "x": 150, "y": 450, "width": 200, "height": 20 }
+  ],
+  "coins": [
+    { "x": 200, "y": 420 },
+    { "x": 350, "y": 320 }
+  ],
+  "enemies": [
+    { "x": 400, "y": 420, "speed": 100 },
+    { "x": 600, "y": 320, "speed": 100 }
+  ]
+}
+```
+
+**Structure Details**:
+- `platforms`: Array of rectangular collision surfaces; `width`/`height` define collision box
+- `coins`: Array of collectible items; positioned at (x, y) center; size: 16x16 pixels
+- `enemies`: Array of patrol enemies; `speed` in pixels/second; positioned at (x, y) center; size: 32x32 pixels
+- All coordinates in pixels; origin (0, 0) at top-left of canvas
 
 ---
 
