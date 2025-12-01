@@ -142,12 +142,15 @@ Platform-G is a 2D side-scrolling platformer game where players navigate three i
 - Coin value: 10 points
 - Static (non-moving) objects
 - Collision with player = collection
+- **Coins MUST be initialized on solid platforms only** (never mid-air or empty space)
 
 **Acceptance Criteria**:
 - Coins visible on platforms at specified positions
 - Coin is 16x16 pixels, gold/yellow color
 - No physics (static objects)
 - Coins remain on platform until collected
+- Every coin spawn position must be on a valid platform surface
+- No coins spawn in mid-air or empty space
 
 ---
 
@@ -818,6 +821,7 @@ Platform-G is a 2D side-scrolling platformer game where players navigate three i
 - Enemies cannot spawn in mid-air or on empty space
 - Initial enemy placement verified at level load time
 - Enemies remain grounded during patrol (no falling)
+- **See also RF-051: Entities Must Initialize on Solid Platforms** (consolidated validation)
 
 **Acceptance Criteria**:
 - All enemy spawn positions are on platforms (y-coordinate aligned with platform top)
@@ -882,56 +886,78 @@ Platform-G is a 2D side-scrolling platformer game where players navigate three i
 
 ---
 
-### RF-051: Game Pause (Future Feature)
+### RF-051: Entities Must Initialize on Solid Platforms
+**Priority**: MUST  
+**Description**: Both coins and enemies must be initialized exclusively on solid platforms; never in mid-air or empty space  
+**Constraints**:
+- Coin spawn validation: Every coin position must be on a platform
+- Enemy spawn validation: Every enemy position must be on a platform
+- Initialization validation occurs at level load time
+- Invalid spawn positions cause initialization to fail with error
+- Applies to all three levels (level1, level2, level3)
+
+**Rationale**: Ensures fair gameplay; prevents unexpected entity placement; maintains level design integrity
+
+**Acceptance Criteria**:
+- Level loader validates all coin positions are on platforms before level starts
+- Level loader validates all enemy positions are on platforms before level starts
+- Invalid coin positions prevent level load with error message
+- Invalid enemy positions prevent level load with error message
+- All coins and enemies in level1, level2, level3 spawn correctly on platforms
+- No runtime fallthrough or clipping of coins/enemies
+
+---
+
+### RF-052: Game Pause (Future Feature)
 **Priority**: WONT  
 **Description**: NOT IMPLEMENTED - No pause functionality required  
 **Rationale**: YAGNI principle; basic game does not require pause
 
 ---
 
-### RF-052: Save/Load Game State (Future Feature)
+### RF-053: Save/Load Game State (Future Feature)
 **Priority**: WONT  
 **Description**: NOT IMPLEMENTED - No persistent save system  
 **Rationale**: YAGNI principle; single-session gameplay only
 
 ---
 
-### RF-053: Difficulty Settings (Future Feature)
+### RF-054: Difficulty Settings (Future Feature)
 **Priority**: WONT  
 **Description**: NOT IMPLEMENTED - Single difficulty only  
 **Rationale**: YAGNI principle; balanced design for all players
 
 ---
 
-### RF-054: Multiplayer (Future Feature)
+### RF-055: Multiplayer (Future Feature)
 **Priority**: WONT  
 **Description**: NOT IMPLEMENTED - Single-player only  
 **Rationale**: YAGNI principle; multiplayer not required
 
 ---
 
-### RF-055: Mobile Support (Future Feature)
+### RF-056: Mobile Support (Future Feature)
 **Priority**: WONT  
 **Description**: NOT IMPLEMENTED - Desktop only  
 **Rationale**: Touch controls not implemented; desktop-focused design
 
 ---
 
-### RF-056: Custom Controls Mapping (Future Feature)
+### RF-057: Custom Controls Mapping (Future Feature)
 **Priority**: WONT  
 **Description**: NOT IMPLEMENTED - Fixed keyboard controls  
 **Rationale**: YAGNI principle; no remapping needed for basic controls
 
 ---
 
-### RF-057: Achievements/Leaderboard (Future Feature)
+### RF-058: Achievements/Leaderboard (Future Feature)
 **Priority**: WONT  
 **Description**: NOT IMPLEMENTED - No meta-progression  
 **Rationale**: YAGNI principle; basic gameplay only
 
 ---
 
-### RF-058: Accessibility Options (Future Feature)
+### RF-059: Accessibility Options (Future Feature)
 **Priority**: WONT  
 **Description**: NOT IMPLEMENTED - Basic accessibility via keyboard only  
 **Rationale**: Scope limited; keyboard controls sufficient for accessibility
