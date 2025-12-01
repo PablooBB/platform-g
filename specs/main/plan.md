@@ -10,9 +10,9 @@
 
 ## Summary
 
-Platform-G is a web-based 2D platformer featuring a player character navigating three difficulty-escalating levels while collecting coins and avoiding/defeating enemies. The game delivers core platformer mechanics (movement, jumping, gravity) with collision-based interactions (coin collection, enemy patrol/defeat). Implemented in Phaser 3.55.2 with Jest testing framework, achieving 69 passing tests and 63.17% code coverage.
+Platform-G is a web-based 2D platformer featuring a player character navigating three difficulty-escalating levels while collecting coins and avoiding/defeating enemies. The game delivers core platformer mechanics (movement, jumping, gravity) with collision-based interactions (coin collection, enemy patrol/defeat). Implemented in Phaser 3.55.2 with Jest testing framework, achieving 99 passing tests and 67.66% code coverage.
 
-**Approach**: Modular entity-component architecture (Player, Coin, Enemy entities; InputManager, CollisionManager, LevelManager, AudioManager, ParticleEffectsManager orchestrators) following SOLID principles, KISS philosophy, and test-first development.
+**Approach**: Modular entity-component architecture (Player, Coin, Enemy entities; InputManager, CollisionManager, LevelManager, AudioManager, ParticleEffectsManager orchestrators) following SOLID principles, KISS philosophy, and test-first development. **RF-051 Validation**: All coins and enemies must initialize exclusively on solid platforms (validated at level load time to prevent invalid spawn positions).
 
 ---
 
@@ -21,7 +21,7 @@ Platform-G is a web-based 2D platformer featuring a player character navigating 
 **Language/Version**: JavaScript (ES6+), Node.js 18+  
 **Primary Dependencies**: Phaser 3.55.2 (game engine), Jest 29.x (testing), Babel 7.x (transpilation), ESLint 9.x (linting)  
 **Storage**: LocalStorage-ready (not implemented; YAGNI)  
-**Testing**: Jest with jsdom environment, Phaser mocks, 69 tests across 10 suites  
+**Testing**: Jest with jsdom environment, Phaser mocks, 99 tests across 11 suites, 67.66% code coverage  
 **Target Platform**: Web browser (HTML5 Canvas), desktop-focused (no mobile currently)  
 **Project Type**: Single web application (SPA)  
 **Performance Goals**: 60 FPS stable, <50MB memory, <5s load time  
@@ -44,7 +44,7 @@ All 5 constitution principles validated:
 
 **Code Quality Standards Met**:
 - ESLint: 0 errors, 0 warnings ✅
-- Test coverage: 63.17% overall (target: 60%+) ✅
+- Test coverage: 67.66% overall (target: 60%+) ✅
 - Memory: ~25-30MB at runtime (target: <50MB) ✅
 - Performance: 60 FPS stable (target: 60 FPS) ✅
 
@@ -56,11 +56,11 @@ All 5 constitution principles validated:
 
 ```text
 specs/main/
-├── spec.md              # Formal requirements (54 RF + 4 RNF + 5 US + 8 EC)
+├── spec.md              # Formal requirements (59 RF + 4 RNF + 5 US + 8 EC) - RF-051 added for entity validation
 ├── plan.md              # This file - technical decisions & architecture
 ├── data-model.md        # Entity specifications (Player, Coin, Enemy, Level configs)
 ├── quickstart.md        # Installation, running, game mechanics guide
-├── tasks.md             # 43 tasks across 8 phases (all complete)
+├── tasks-clarified.md   # 67 tasks across 8 phases (all complete)
 └── contracts/
     ├── README.md        # Contract documentation overview
     └── entities.md      # Formal API specifications (Player, Coin, Enemy)
@@ -134,7 +134,29 @@ Design: Phaser's default scene manager handles state machine. No custom state ma
 
 ---
 
-### 2. Entity Classes
+### 2. Entity Initialization Validation (RF-051)
+
+**Requirement**: All coins and enemies must initialize exclusively on solid platforms; never in mid-air or empty space.
+
+**Implementation Strategy**:
+- **Validation Point**: LevelManager.loadLevel() at level load time (before scene starts)
+- **Coin Validation**: For each coin in level config, verify Y-position aligns with platform top surface
+- **Enemy Validation**: For each enemy in level config, verify Y-position aligns with platform top surface
+- **Error Handling**: If invalid position detected:
+  - Log error message with entity type, position, and level number
+  - Prevent level from starting; display error screen
+  - Provide remediation: Level designer must review and fix level JSON config
+
+**Platform Detection**:
+- Compare entity spawn position (x, y) against platform collision rectangles
+- Match criteria: Entity Y ≤ Platform bottom (platform.y + platform.height) AND Entity Y ≥ Platform top (platform.y - entity_height)
+- Horizontal bounds: Platform.x ≤ Entity.x ≤ Platform.x + Platform.width
+
+**Rationale**: Prevents runtime fallthrough and level design errors; ensures consistent player experience; catches bugs early (at level load vs. mid-gameplay).
+
+---
+
+### 3. Entity Classes
 
 **Player** (entities/Player.js)
 - Attributes: Position (100,480), 32x32px, Lives 0-2, Score ≥0, Physics (±200 x, gravity y)
@@ -150,11 +172,11 @@ Design: Phaser's default scene manager handles state machine. No custom state ma
 
 ---
 
-### 3. Manager Classes
+### 4. Manager Classes
 
 **InputManager**: Keyboard input → player velocity  
 **CollisionManager**: Detect & resolve collisions (player-platform, coin-player, enemy-player)  
-**LevelManager**: Load level configs, spawn entities  
+**LevelManager**: Load level configs, spawn entities, **validate entity positions per RF-051**  
 **AudioManager**: Sound effects on events (graceful fail if audio missing)  
 **ParticleEffectsManager**: Visual effects (flash, shake, particles) via Phaser tweens
 
