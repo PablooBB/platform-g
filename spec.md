@@ -85,6 +85,17 @@
 | RNF-003 | El código debe ser modular y escalable |
 | RNF-004 | Debe funcionar en navegadores modernos (Chrome, Firefox, Safari, Edge) |
 | RNF-005 | Las monedas y enemigos deben detectar colisión con terreno de forma consistente |
+---
+
+## 3.1 Correcciones y Clarificaciones de Diseño
+
+- Detección de suelo del jugador: Se establece mediante `collider` con plataformas y verificación continua en `worldstep`, priorizando `blocked.down` sobre `touching.down` para mayor estabilidad.
+- Monedas: Cuerpos físicos estáticos y agrupadas en `staticGroup` para evitar caída y garantizar compatibilidad con el sistema Arcade; recolección marca estado `collected`, deshabilita el cuerpo y destruye con leve retraso.
+- Enemigos: Patrullan dentro de límites de plataforma con margen de 16px en cada borde; movimiento horizontal sólo cuando están en suelo; al ser saltados, deshabilitan su cuerpo y se destruyen con un retraso breve para evitar errores durante `worldstep`.
+- Posicionamiento relativo de niveles: Validación de separación mínima entre monedas y enemigos (≥50px), auto-expansión de plataformas con enemigos a ≥120px de ancho, y conversión a coordenadas absolutas incluyendo límites de plataforma para enemigos.
+- Menú Inicio: Botón “JUGAR” con debounce, estado deshabilitado durante transición, enfoque del canvas y habilitación de teclado antes de iniciar `GameScene`; transiciones protegidas con `try/catch`.
+
+---
 
 ---
 

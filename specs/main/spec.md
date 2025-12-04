@@ -131,6 +131,9 @@ Platform-G is a 2D side-scrolling platformer game where players navigate three i
 - Player reappears at (100, 480)
 - Lives and score unchanged
 - Player can immediately move/jump after respawn
+ - Invulnerability state is cleared on respawn; player alpha is restored to 1.0
+ - Respawn does not grant invulnerability by default (unless explicitly specified by a game rule)
+ - Grounding state initializes correctly after respawn: `blocked.down` or `touching.down` evaluated first frame; `isGrounded` reflects true surface contact
 
 ---
 
@@ -286,6 +289,18 @@ Platform-G is a 2D side-scrolling platformer game where players navigate three i
 - Coin-player collisions (collection)
 - Enemy-player collisions (damage or defeat)
 - Only one collision type per frame per entity pair
+
+**Frame Resolution Order (Deterministic)**:
+1. `blocked.down` grounding (world bounds)
+2. `touching.down` grounding (platforms)
+3. Coin-player overlap (collection)
+4. Enemy lateral collision (damage)
+5. Enemy top overlap (defeat) — only if player downward velocity > 0 and lateral damage not resolved earlier in the same frame
+
+**Notes**:
+- Grounding checks (1–2) resolve before overlaps/collisions.
+- Ties are broken by the order above to avoid race conditions.
+- FR-BUG2.5 preserves priority: check `blocked.down` first, then `touching.down`.
 
 **Acceptance Criteria**:
 - Player cannot fall through platforms
