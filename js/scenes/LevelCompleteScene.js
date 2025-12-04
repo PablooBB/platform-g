@@ -14,25 +14,31 @@ export class LevelCompleteScene extends Phaser.Scene {
     const centerY = this.cameras.main.height / 2;
 
     // Level Complete title
-    this.add.text(centerX, 80, 'NIVEL COMPLETADO', {
-      font: '48px Arial',
-      fill: '#00FF00',
-      align: 'center',
-    }).setOrigin(0.5);
+    this.add
+      .text(centerX, 80, 'NIVEL COMPLETADO', {
+        font: '48px Arial',
+        fill: '#00FF00',
+        align: 'center',
+      })
+      .setOrigin(0.5);
 
     // Current level display
-    this.add.text(centerX, 150, `Nivel: ${this.level}`, {
-      font: '24px Arial',
-      fill: '#FFFFFF',
-      align: 'center',
-    }).setOrigin(0.5);
+    this.add
+      .text(centerX, 150, `Nivel: ${this.level}`, {
+        font: '24px Arial',
+        fill: '#FFFFFF',
+        align: 'center',
+      })
+      .setOrigin(0.5);
 
     // Score display
-    this.add.text(centerX, 200, `Puntuación: ${this.score}`, {
-      font: '24px Arial',
-      fill: '#FFFFFF',
-      align: 'center',
-    }).setOrigin(0.5);
+    this.add
+      .text(centerX, 200, `Puntuación: ${this.score}`, {
+        font: '24px Arial',
+        fill: '#FFFFFF',
+        align: 'center',
+      })
+      .setOrigin(0.5);
 
     // Continue button
     const continueButton = this.add
@@ -51,7 +57,10 @@ export class LevelCompleteScene extends Phaser.Scene {
       continueButton.setStyle({ fill: '#00FF00' });
     });
     continueButton.on('pointerdown', () => {
-      this.scene.start('GameScene', { level: this.nextLevel, score: this.score });
+      this.scene.start('GameScene', {
+        level: this.nextLevel,
+        score: this.score,
+      });
     });
   }
 }

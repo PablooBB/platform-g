@@ -42,20 +42,26 @@ Un juego web 2D de plataformas donde el jugador debe recolectar todas las moneda
 #### Nivel 1 (Fácil)
 - 5 monedas para recolectar
 - 2 enemigos
+- 4 plataformas (2 zonas seguras sin enemigos)
 - Velocidad de enemigos: 80 px/s
 - Dificultad: ⭐ Introducción
+- **Safe Zones**: leftSafe, midSafe (sin enemigos)
 
 #### Nivel 2 (Medio)
 - 8 monedas para recolectar
-- 3 enemigos
+- 5 enemigos
+- 6 plataformas (2 zonas seguras sin enemigos)
 - Velocidad de enemigos: 100 px/s
 - Dificultad: ⭐⭐ Desafiante
+- **Safe Zones**: midSafe, topSafe (sin enemigos)
 
 #### Nivel 3 (Difícil)
 - 10 monedas para recolectar
-- 4 enemigos
+- 6 enemigos
+- 8 plataformas (3 zonas seguras sin enemigos)
 - Velocidad de enemigos: 120 px/s
 - Dificultad: ⭐⭐⭐ Muy Desafiante
+- **Safe Zones**: centerSafe, topSafe, topRightSafe (sin enemigos)
 
 ## 🛠️ Tecnologías
 
@@ -144,6 +150,20 @@ platform-g/
 ## 🐛 Bugs Conocidos
 
 - Ninguno reportado (en versión estable)
+
+### Bugs Resueltos - Actualización 2025-12-01
+
+**Round 2 - Críticos de Jugabilidad** ✅
+- ✅ **Bug 1**: Salto funciona solo una vez - Resuelto con detección continua de suelo
+- ✅ **Bug 2**: Monedas recolectadas no desaparecen - Resuelto usando constructor Coin con física estática
+- ✅ **Bug 3**: Monedas caen a través de plataformas - Resuelto con cuerpos de física estáticos
+- ✅ **Bug 4**: Enemigos muy rápidos en plataformas pequeñas - Resuelto con auto-expansión de plataformas (mínimo 120px)
+
+**Round 1 - Gameplay Inicial** ✅  
+- ✅ Monedas atraviesan plataformas - Resuelto con cuerpos estáticos
+- ✅ Enemigos caen de plataformas - Resuelto con límites de patrullaje
+- ✅ Juego se congela al recolectar moneda - Resuelto con destrucción diferida
+- ✅ Generación de niveles insegura - Resuelto con zonas seguras y separación mínima 50px
 
 ## 🚀 Mejoras Futuras
 

@@ -1,4 +1,8 @@
-import { PLAYER_LIVES, INVULNERABILITY_TIME, PLAYER_JUMP_VELOCITY } from '../utils/constants.js';
+import {
+  PLAYER_LIVES,
+  INVULNERABILITY_TIME,
+  PLAYER_JUMP_VELOCITY,
+} from '../utils/constants.js';
 
 export class Player extends Phaser.Physics.Arcade.Sprite {
   constructor(scene, x, y) {

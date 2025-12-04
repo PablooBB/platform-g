@@ -2,10 +2,10 @@ export class Coin extends Phaser.Physics.Arcade.Sprite {
   constructor(scene, x, y) {
     super(scene, x, y, 'coin');
     scene.add.existing(this);
-    scene.physics.add.existing(this);
+    // Fix Bug 1: Make coins STATIC (true parameter) so they don't fall
+    scene.physics.add.existing(this, true);
 
-    this.setBounce(0.2);
-    this.setCollideWorldBounds(true);
+    // Remove bounce and collideWorldBounds (not needed for static bodies)
     this.setScale(0.5);
     this.collected = false;
   }

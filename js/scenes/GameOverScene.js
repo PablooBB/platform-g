@@ -13,25 +13,31 @@ export class GameOverScene extends Phaser.Scene {
     const centerY = this.cameras.main.height / 2;
 
     // Game Over title
-    this.add.text(centerX, 80, 'GAME OVER', {
-      font: '48px Arial',
-      fill: '#FF0000',
-      align: 'center',
-    }).setOrigin(0.5);
+    this.add
+      .text(centerX, 80, 'GAME OVER', {
+        font: '48px Arial',
+        fill: '#FF0000',
+        align: 'center',
+      })
+      .setOrigin(0.5);
 
     // Score display
-    this.add.text(centerX, 150, `Puntuación: ${this.score}`, {
-      font: '24px Arial',
-      fill: '#FFFFFF',
-      align: 'center',
-    }).setOrigin(0.5);
+    this.add
+      .text(centerX, 150, `Puntuación: ${this.score}`, {
+        font: '24px Arial',
+        fill: '#FFFFFF',
+        align: 'center',
+      })
+      .setOrigin(0.5);
 
     // Level display
-    this.add.text(centerX, 200, `Nivel alcanzado: ${this.level}`, {
-      font: '24px Arial',
-      fill: '#FFFFFF',
-      align: 'center',
-    }).setOrigin(0.5);
+    this.add
+      .text(centerX, 200, `Nivel alcanzado: ${this.level}`, {
+        font: '24px Arial',
+        fill: '#FFFFFF',
+        align: 'center',
+      })
+      .setOrigin(0.5);
 
     // Retry button
     const retryButton = this.add

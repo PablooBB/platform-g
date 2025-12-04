@@ -8,8 +8,9 @@ export class AudioManager {
       jump: { key: 'jump', volume: 0.5 },
       damage: { key: 'damage', volume: 0.6 },
     };
-    this.soundsEnabled = true;
-    this.musicEnabled = true;
+    // Disable audio by default unless assets are preloaded
+    this.soundsEnabled = false;
+    this.musicEnabled = false;
   }
 
   // Preload sounds
@@ -26,6 +27,11 @@ export class AudioManager {
   playSoundEffect(soundKey) {
     if (!this.soundsEnabled) return;
 
+    // Ensure sound system and API exist
+    if (!this.scene || !this.scene.sound || typeof this.scene.sound.add !== 'function') {
+      return;
+    }
+
     const config = this.soundConfig[soundKey];
     if (!config) {
       console.warn(`Sound effect not found: ${soundKey}`);
@@ -34,6 +40,7 @@ export class AudioManager {
 
     try {
       const sound = this.scene.sound.add(config.key);
+      if (!sound) return;
       sound.setVolume(config.volume);
       sound.play();
       // eslint-disable-next-line no-unused-vars
@@ -47,8 +54,13 @@ export class AudioManager {
   playBackgroundMusic() {
     if (!this.musicEnabled) return;
 
+    if (!this.scene || !this.scene.sound || typeof this.scene.sound.add !== 'function') {
+      return;
+    }
+
     try {
       const bgm = this.scene.sound.add('bgm');
+      if (!bgm) return;
       bgm.setVolume(this.soundConfig.bgm.volume);
       bgm.setLoop(true);
       bgm.play();

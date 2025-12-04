@@ -16,9 +16,21 @@ const config = {
       debug: false,
     },
   },
-  scene: [BootScene, MainMenuScene, GameScene, GameOverScene, LevelCompleteScene],
+  scene: [
+    BootScene,
+    MainMenuScene,
+    GameScene,
+    GameOverScene,
+    LevelCompleteScene,
+  ],
   parent: 'game-container',
 };
 
-// eslint-disable-next-line no-unused-vars
-const game = new Phaser.Game(config);
+try {
+  // eslint-disable-next-line no-unused-vars
+  const game = new Phaser.Game(config);
+} catch (e) {
+  // Surface initialization errors (e.g., missing Phaser)
+  // eslint-disable-next-line no-console
+  console.error('Failed to initialize Phaser.Game:', e);
+}
