@@ -21,6 +21,12 @@ describe('CollisionManager', () => {
       events: {
         emit: jest.fn(),
       },
+      time: {
+        delayedCall: jest.fn((delay, callback) => {
+          // Execute callback immediately in tests
+          callback();
+        }),
+      },
     };
 
     // Mock player
@@ -48,7 +54,12 @@ describe('CollisionManager', () => {
     mockCoin = {
       x: 225,
       y: 400,
-      collect: jest.fn().mockReturnValue(true),
+      collected: false,
+      active: true,
+      body: {
+        enable: true,
+      },
+      destroy: jest.fn(),
     };
 
     // Mock platform
@@ -85,25 +96,28 @@ describe('CollisionManager', () => {
     it('should emit coinCollected event when coin is collected', () => {
       const coins = [mockCoin];
       collisionManager.setupCoinCollisions(mockPlayer, coins);
-      
+
       // Trigger the overlap callback
       const overlapCallback = mockScene.physics.add.overlap.mock.calls[0][2];
       overlapCallback(mockPlayer, mockCoin);
-      
-      expect(mockCoin.collect).toHaveBeenCalled();
+
+      expect(mockCoin.collected).toBe(true);
+      expect(mockCoin.body.enable).toBe(false);
       expect(mockScene.score).toBe(10);
       expect(mockScene.events.emit).toHaveBeenCalledWith('coinCollected', 10);
+      expect(mockCoin.destroy).toHaveBeenCalled();
     });
 
-    it('should not emit event if coin.collect() returns false', () => {
-      mockCoin.collect.mockReturnValue(false);
+    it('should not emit event if coin is already collected', () => {
+      mockCoin.collected = true;
       const coins = [mockCoin];
-      
+
       collisionManager.setupCoinCollisions(mockPlayer, coins);
       const overlapCallback = mockScene.physics.add.overlap.mock.calls[0][2];
+      const initialScore = mockScene.score;
       overlapCallback(mockPlayer, mockCoin);
-      
-      expect(mockScene.score).toBe(0);
+
+      expect(mockScene.score).toBe(initialScore);
       expect(mockScene.events.emit).not.toHaveBeenCalled();
     });
 
@@ -194,6 +208,24 @@ describe('CollisionManager', () => {
       
       expect(mockPlayer.takeDamage).toHaveBeenCalled();
       expect(mockScene.events.emit).toHaveBeenCalledWith('playerDamaged');
+
+      test('enemy stomp disables body and delays destroy', () => {
+        const scene = createMockScene();
+        const cm = new CollisionManager(scene);
+        const player = { body: { velocity: { y: 300 } }, y: 100, setVelocityY: jest.fn(), takeDamage: jest.fn() };
+        const enemy = { y: 120, body: { enable: true }, destroy: jest.fn(), active: true };
+
+        // Simulate collider callback
+        cm.setupEnemyDamageCollisions(player, [enemy]);
+        const callback = scene._lastColliderCallback;
+        callback(player, enemy);
+
+        expect(enemy.body.enable).toBe(false);
+
+        // Fast-forward delayed call
+        scene._runDelayedCalls();
+        expect(enemy.destroy).toHaveBeenCalled();
+      });
       expect(mockEnemy.destroy).not.toHaveBeenCalled();
     });
 
@@ -282,6 +314,9 @@ describe('CollisionManager', () => {
       const platforms = [mockPlatform];
       collisionManager.setupPlatformCollisions(mockPlayer, platforms);
       
+      // Bug 1 Fix: Set touching.down to simulate ground contact
+      mockPlayer.body.touching.down = true;
+      
       const colliderCallback = mockScene.physics.add.collider.mock.calls[0][2];
       colliderCallback(mockPlayer, mockPlatform);
       
@@ -297,11 +332,13 @@ describe('CollisionManager', () => {
       const colliderCallback = mockScene.physics.add.collider.mock.calls[0][2];
       
       // First platform
+      mockPlayer.body.touching.down = true;
       colliderCallback(mockPlayer, mockPlatform);
       expect(mockPlayer.setGrounded).toHaveBeenCalledWith(true);
       
       // Second platform (reset mock)
       mockPlayer.setGrounded.mockClear();
+      mockPlayer.body.touching.down = true;
       colliderCallback(mockPlayer, platform2);
       expect(mockPlayer.setGrounded).toHaveBeenCalledWith(true);
     });
@@ -313,11 +350,13 @@ describe('CollisionManager', () => {
       const colliderCallback = mockScene.physics.add.collider.mock.calls[0][2];
       
       // First frame
+      mockPlayer.body.touching.down = true;
       colliderCallback(mockPlayer, mockPlatform);
       expect(mockPlayer.setGrounded).toHaveBeenCalledWith(true);
       
       // Second frame (without leaving platform)
       mockPlayer.setGrounded.mockClear();
+      mockPlayer.body.touching.down = true;
       colliderCallback(mockPlayer, mockPlatform);
       expect(mockPlayer.setGrounded).toHaveBeenCalledWith(true);
     });
@@ -392,6 +431,7 @@ describe('CollisionManager', () => {
       
       // Player should be grounded first
       const platformCallback = mockScene.physics.add.collider.mock.calls[0][2];
+      mockPlayer.body.touching.down = true;
       platformCallback(mockPlayer, mockPlatform);
       
       expect(mockPlayer.setGrounded).toHaveBeenCalledWith(true);
@@ -431,15 +471,15 @@ describe('CollisionManager', () => {
       const colliderCallback = mockScene.physics.add.collider.mock.calls[0][2];
       
       // Frame 1: On platform
+      mockPlayer.body.touching.down = true;
       colliderCallback(mockPlayer, mockPlatform);
       expect(mockPlayer.setGrounded).toHaveBeenCalledWith(true);
-      
+
       // Frame 2: Still on platform (state maintained by physics engine)
       mockPlayer.setGrounded.mockClear();
+      mockPlayer.body.touching.down = true;
       colliderCallback(mockPlayer, mockPlatform);
-      expect(mockPlayer.setGrounded).toHaveBeenCalledWith(true);
-      
-      // Frame 3: Leaving platform (no callback - external update)
+      expect(mockPlayer.setGrounded).toHaveBeenCalledWith(true);      // Frame 3: Leaving platform (no callback - external update)
       expect(mockPlayer.setGrounded).toHaveBeenCalled();
     });
   });
@@ -478,19 +518,39 @@ describe('CollisionManager', () => {
     it('should count each collision separately', () => {
       const coins = [mockCoin];
       collisionManager.setupCoinCollisions(mockPlayer, coins);
-      
+
       const overlapCallback = mockScene.physics.add.overlap.mock.calls[0][2];
-      
+
       // First call collects coin
       mockScene.score = 0;
       overlapCallback(mockPlayer, mockCoin);
       expect(mockScene.score).toBe(10);
-      
-      // After coin is destroyed (collect returns false), score doesn't increase
-      mockCoin.collect.mockReturnValue(false);
+
+      // After coin is collected (coin.collected = true), score doesn't increase
       overlapCallback(mockPlayer, mockCoin);
-      
+
       expect(mockScene.score).toBe(10); // Score unchanged
+    });
+  });
+
+  describe('worldstep listener guard', () => {
+    it('registers worldstep once and sets shutdown cleanup', () => {
+      const guardScene = {
+        physics: {
+          add: { overlap: jest.fn(), collider: jest.fn() },
+          world: { on: jest.fn(), off: jest.fn() },
+        },
+        events: { once: jest.fn(), emit: jest.fn() },
+      };
+      const cm = new CollisionManager(guardScene);
+      const player = { body: { touching: { down: false }, blocked: { down: false } }, setGrounded: jest.fn() };
+
+      cm.setupPlatformCollisions(player, {});
+      expect(guardScene.physics.world.on).toHaveBeenCalledWith('worldstep', expect.any(Function));
+      cm.setupPlatformCollisions(player, {});
+      const calls = guardScene.physics.world.on.mock.calls.filter(c => c[0] === 'worldstep');
+      expect(calls.length).toBe(1);
+      expect(guardScene.events.once).toHaveBeenCalledWith('shutdown', expect.any(Function));
     });
   });
 });
