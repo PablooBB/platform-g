@@ -29,10 +29,10 @@ export class GameScene extends Phaser.Scene {
 
   preload() {
     // Crear sprites placeholder
-    createPlaceholderGraphics(this, 'player', 32, 32, 0xFF0000); // Rojo
+    createPlaceholderGraphics(this, 'player', 32, 32, 0xff0000); // Rojo
     createPlaceholderGraphics(this, 'platform', 32, 32, 0x808080); // Gris
-    createPlaceholderGraphics(this, 'coin', 16, 16, 0xFFFF00); // Amarillo
-    createPlaceholderGraphics(this, 'enemy', 32, 32, 0x0000FF); // Azul
+    createPlaceholderGraphics(this, 'coin', 16, 16, 0xffff00); // Amarillo
+    createPlaceholderGraphics(this, 'enemy', 32, 32, 0x0000ff); // Azul
   }
 
   create() {
@@ -49,8 +49,8 @@ export class GameScene extends Phaser.Scene {
     // Crear jugador
     this.player = new Player(this, 100, 480);
 
-    // Crear monedas
-    this.coins = this.physics.add.group();
+    // Crear monedas (static group to match static Coin bodies)
+    this.coins = this.physics.add.staticGroup();
     this.levelManager.createCoins(this.coins, levelConfig);
 
     // Crear enemigos
@@ -99,25 +99,37 @@ export class GameScene extends Phaser.Scene {
   }
 
   update() {
-    this.inputManager.update();
+    try {
+      if (this.inputManager && typeof this.inputManager.update === 'function') {
+        this.inputManager.update();
+      }
 
-    // Update enemies
-    this.enemies.children.entries.forEach((enemy) => {
-      enemy.update();
-    });
+      // Update enemies safely
+      if (this.enemies && this.enemies.children && this.enemies.children.entries) {
+        this.enemies.children.entries.forEach((enemy) => {
+          if (enemy && typeof enemy.update === 'function') {
+            enemy.update();
+          }
+        });
+      }
 
-    // Update HUD
-    this.updateHUD();
+      // Update HUD
+      if (typeof this.updateHUD === 'function') {
+        this.updateHUD();
+      }
 
-    // Check if player fell off world
-    if (this.player.y > this.sys.canvas.height) {
-      this.player.respawn();
-    }
+      // Check if player fell off world
+      if (this.player && this.player.y > this.sys.canvas.height) {
+        this.player.respawn();
+      }
 
-    // Check level complete (all coins collected)
-    if (this.coins.children.entries.length === 0) {
-      console.log('Level complete!');
-      this.completeLevel();
+      // Check level complete (all coins collected)
+      if (this.coins && this.coins.children && this.coins.children.entries && this.coins.children.entries.length === 0) {
+        console.log('Level complete!');
+        this.completeLevel();
+      }
+    } catch (err) {
+      console.error('GameScene update error:', err);
     }
   }
 
@@ -169,5 +181,3 @@ export class GameScene extends Phaser.Scene {
     this.levelText.setText(`Level: ${this.currentLevel}`);
   }
 }
-
-
