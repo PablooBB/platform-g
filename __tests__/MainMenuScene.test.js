@@ -51,7 +51,23 @@ describe('MainMenuScene', () => {
   });
 
   test('should transition to GameScene on play button click', () => {
+    // Enhance mocks for focus and input enable
+    scene.game = { canvas: { focus: jest.fn() } };
+    scene.input = { keyboard: { enabled: false } };
+    // Mock the play button to immediately invoke pointerdown handler
+    scene.add.text = jest.fn(() => ({
+      setOrigin: jest.fn().mockReturnThis(),
+      setInteractive: jest.fn().mockReturnThis(),
+      setStyle: jest.fn().mockReturnThis(),
+      disableInteractive: jest.fn().mockReturnThis(),
+      on: jest.fn((evt, cb) => { if (evt === 'pointerdown') { cb(); } }),
+    }));
+    scene.time = { delayedCall: jest.fn((ms, cb) => cb()) };
+
     scene.create();
-    expect(mockGame.add.text).toHaveBeenCalled();
+
+    expect(scene.game.canvas.focus).toHaveBeenCalled();
+    expect(scene.input.keyboard.enabled).toBe(true);
+    expect(scene.scene.start).toHaveBeenCalledWith('GameScene', { level: 1, score: 0 });
   });
 });
